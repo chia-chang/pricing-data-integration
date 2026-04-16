@@ -6,9 +6,9 @@ Rebuilding a promotional pricing pipeline that consolidates competing offer sour
 
 ## Overview
 
-Grocery retailers manage pricing across multiple promotional channels simultaneously: manufacturer campaigns, store-level non-campaign offers, and special discount programs. Each source has different date ranges, offer types, and price levels. The challenge isn't just integrating them,  but applying the right business rules when they conflict.
-
-This project builds a weekly pricing pipeline that:
+Grocery retailers run promotions across multiple channels at once, including campaigns, store-level offers, and standing discount programs. Each source has different date ranges, offer types, and price levels. The real challenge isn't ingestion, but that these sources frequently conflict, and without a clear resolution rule, different teams end up working from different "correct" prices.
+This project builds a weekly pricing pipeline that produces a single source of truth: one validated price per SKU per menu week, with a documented, auditable trail of which source drove it.
+The pipeline:
 - Ingests and cleans four source tables (Campaign Offers, Non-Campaign Offers, Special Discounts, Product List Price)
 - Generates a SKU × menu week grid covering a defined promotional window
 - Resolves price conflicts using a priority ruleset
@@ -16,15 +16,10 @@ This project builds a weekly pricing pipeline that:
 
 
 
-## Objective
-
-The core challenge is resolving pricing conflicts across four data sources to find the correct price for each SKU each week within `2024-03-01` to `2024-04-25`.
-
-The key decision is what happens when Campaign and NonCampaign offers overlap: NonCampaign is always ignored. Campaign prices are intentional. They represent planned promotional commitments and should take precedence over discounts that are always on. Special Discounts, by contrast, are always active and always considered regardless of which other sources apply.
-
-
-
+## The Problem
+Without a centralized pricing source, teams working from different offer tables arrive at different prices for the same SKU in the same week. Promotional commitments get overridden silently. Special discounts get missed. The result is pricing inconsistency that surfaces as errors at execution time, often too late to fix cleanly.
 ## Pricing Priority Logic
+The core business rule: Campaign offers represent intentional promotional commitments. When one exists, it takes precedence and Non-Campaign offers are ignored entirely. Special Discounts, however, are always active and always considered alongside whichever primary source applies.
 
 ```
 1. Campaign offer exists for that week:
@@ -38,7 +33,7 @@ The key decision is what happens when Campaign and NonCampaign offers overlap: N
    → final price = List Price  |  promo_type = LIST_PRICE
 ```
 
-BOGO offers list the bundle price for two units. These are halved before any comparison to ensure a fair per-unit basis across offer types.
+BOGO offers are halved before any comparison to ensure a fair per-unit basis across offer types.
 
 
 
@@ -57,7 +52,7 @@ BOGO offers list the bundle price for two units. These are halved before any com
 ### Approach
 
 **Step 1 — Generate menu weeks**
-Menu weeks run Friday to Thursday. `pd.date_range` with `freq='W-FRI'` generates all Fridays from `2024-03-01` to `2024-04-25`, giving 8 weeks in total.
+Menu weeks run Friday to Thursday. `pd.date_range` with `freq='W-FRI'` generates all Fridays from `2024-03-01` to `2024-04-25` (8 weeks in total).
 
 **Step 2 — Build base grid & join sources**
 A full cross-join of all SKUs from `ProductListPrice` against all menu weeks creates the base. Each offer source is joined by SKU and filtered to rows where the offer's date range overlaps the menu week (`promo_start ≤ week_end` and `promo_end ≥ menu_week`). Where multiple offers exist for the same SKU and week, the lowest price is selected before any priority logic is applied.
@@ -84,7 +79,7 @@ Boolean flags (`has_camp`, `has_non`, `has_spec`) indicate whether each source p
 ## Technologies Used
 
 - Python 3.x
-- pandas & NumPy
+- Pandas & NumPy
 
 ---
 
