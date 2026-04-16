@@ -60,7 +60,7 @@ A full cross-join of all SKUs from `ProductListPrice` against all menu weeks cre
 **Step 3 — Apply priority rules**
 Boolean flags (`has_camp`, `has_non`, `has_spec`) indicate whether each source produced a price for that row. `np.select` evaluates conditions top-down in the order described above.
 
----
+
 
 ## Output
 
@@ -74,13 +74,13 @@ Boolean flags (`has_camp`, `has_non`, `has_spec`) indicate whether each source p
 | `promo_type` | Source and offer type applied (`CAMPAIGN`, `NON_CAMPAIGN`, `BOGO`, `LIST_PRICE`, etc.) |
 | `end_price` | Final resolved price for the week |
 
----
+
 
 ## Technologies Used
 
 - Python 3.x
 - Pandas & NumPy
 
----
+
 
 made with ✨ + 🌿 + 💛 by Chia Chang
