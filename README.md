@@ -2,7 +2,7 @@
 
 Rebuilding a promotional pricing pipeline that consolidates competing offer sources into a single, auditable weekly price.
 
-
+→ [Full write-up on my portfolio](https://chia-chang.github.io/#/price)
 
 ## Overview
 
