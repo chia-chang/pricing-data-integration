@@ -21,6 +21,8 @@ Without a centralized pricing source, teams working from different offer tables 
 ## Pricing Priority Logic
 The core business rule: Campaign offers represent intentional promotional commitments. When one exists, it takes precedence and Non-Campaign offers are ignored entirely. Special Discounts, however, are always active and always considered alongside whichever primary source applies.
 
+<img src="screenshots/priority-logic.png" alt="Pricing priority decision tree with a worked example: one SKU, one week" width="760"/>
+
 ```
 1. Campaign offer exists for that week:
    → Ignore NonCampaign
